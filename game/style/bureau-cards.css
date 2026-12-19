@@ -1,0 +1,65 @@
+/* In-flight cards: cream paper on an indigo sky. */
+@font-face { font-family: "Sofia Extra Condensed"; src: url(../fonts/sofia-extra-condensed.woff2) format("woff2"); font-weight: 100 1000; }
+@font-face { font-family: "Sofia Condensed"; src: url(../fonts/sofia-condensed.woff2) format("woff2"); font-weight: 100 1000; }
+@font-face { font-family: "Young Serif"; src: url(../fonts/young-serif.woff2) format("woff2"); }
+:root { --night: #1b2047; --deep: #12163a; --cream: #fff4dc; --paper: #f7e8c8; --gold: #ffc928; --rain: #2f6fe8; --leaf: #2f9a52; --red: #e8412f; --brown: #7a5a35; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #9cc9dc; color: var(--night); font: 600 18px/1.2 "Sofia Condensed", "Arial Narrow", sans-serif; user-select: none; }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud, #page { position: fixed; left: 0; top: 0; transform-origin: 0 0; }
+#hud { pointer-events: none; }
+.glass { position: absolute; inset: 0; width: 100%; height: 100%; }
+kbd { display: inline-block; min-width: 1.35em; padding: 0 .35em; border-radius: 4px; background: var(--night); color: var(--cream); font: 900 .92em/1.4 "Sofia Extra Condensed"; text-align: center; }
+.card { position: absolute; width: 282px; padding: 10px 12px 11px; border-radius: 12px; background: var(--cream); box-shadow: 0 0 0 2px #d9a441, 0 10px 22px rgba(18, 22, 58, .35); }
+.card header { margin: -10px -12px 8px; padding: 7px 12px 6px; border-radius: 12px 12px 0 0; background: var(--night); color: var(--cream); position: relative; }
+.card small { display: block; font: 700 16px/1.1 "Sofia Extra Condensed"; letter-spacing: .02em; opacity: .85; }
+.card h2 { font: 400 23px/1.1 "Young Serif", serif; }
+.card h3 { margin: 8px 0 1px; font: 800 16px/1 "Sofia Extra Condensed"; color: var(--brown); }
+.card ul { list-style: none; padding: 0; }
+.jobs { left: 14px; top: 14px; }
+.legs { display: flex; gap: 4px; margin-bottom: 5px; }
+.legs em { flex: 1; padding: 2px 4px; border-radius: 5px; background: #ead7af; color: #8b7247; font: 800 16px/1.2 "Sofia Extra Condensed"; text-align: center; white-space: nowrap; overflow: hidden; }
+.legs .now { background: var(--gold); color: var(--night); } .legs .past { background: var(--leaf); color: #fff; }
+.jobs li { position: relative; display: flex; align-items: center; gap: 7px; min-height: 29px; padding: 2px 0; border-bottom: 1px dashed #d9c293; font: 700 19px/1.05 "Sofia Extra Condensed"; }
+.jobs li span { flex: 1; } .jobs li b { font-weight: 900; font-size: 20px; color: var(--rain); white-space: nowrap; }
+.jobs li i { width: 17px; height: 17px; flex: none; border: 2.5px solid var(--night); border-radius: 4px; background: #fff; }
+.jobs li u { position: absolute; left: 0; bottom: -1px; height: 4px; border-radius: 2px; background: var(--rain); }
+.jobs .done i { background: var(--leaf); border-color: var(--leaf); box-shadow: inset 0 0 0 3px #fff; } .jobs .done span { color: var(--leaf); }
+.jobs .keep i { border-radius: 50%; border-color: var(--leaf); } .jobs .lost { opacity: .5; text-decoration: line-through; }
+.extra li { min-height: 23px; font-size: 17px; } .extra li b { font-size: 17px; color: #b5791a; }
+.cloud, .approach { right: 14px; top: 14px; }
+.sown { position: relative; height: 31px; border-radius: 7px; background: #e4d2ab; overflow: hidden; }
+.sown::before { content: ""; position: absolute; inset: 0 0 0 var(--hail); background: repeating-linear-gradient(45deg, var(--red) 0 6px, #ff8a6a 6px 12px); }
+.sown::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--full); width: 3px; background: var(--night); }
+.sown u { position: absolute; inset: 0 auto 0 0; width: var(--p); background: linear-gradient(#78a9ff, var(--rain)); }
+.sown.ready u { background: linear-gradient(#7ee08e, var(--leaf)); } .sown.over u { background: var(--red); }
+.sown b { position: absolute; left: 9px; top: 3px; font: 900 23px/1.1 "Sofia Extra Condensed"; color: #fff; text-shadow: 0 0 3px var(--night), 0 1px 2px var(--night); z-index: 1; }
+.sown s { position: absolute; right: 5px; top: 7px; font: 900 15px/1 "Sofia Extra Condensed"; color: #fff; text-decoration: none; z-index: 1; display: none; }
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 7px; }
+.marks li { font: 800 17px/1 "Sofia Extra Condensed"; } .marks i { display: block; height: 7px; margin-top: 3px; border-radius: 4px; background: linear-gradient(90deg, var(--c) calc(var(--v) * 100%), #e4d2ab 0); }
+.good { --c: var(--leaf); } .fair { --c: #f0a11a; } .poor { --c: var(--red); }
+.warn { margin-top: 7px; padding: 3px 8px; border-radius: 6px; background: var(--red); color: #fff; font: 800 18px/1.2 "Sofia Extra Condensed"; }
+.lane { margin-top: 8px; padding: 5px 9px; border-radius: 7px; background: #dbe7ff; } .lane span { display: block; font: 700 16px/1 "Sofia Extra Condensed"; color: #4a5a94; } .lane b { font: 900 23px/1.1 "Sofia Extra Condensed"; color: var(--rain); }
+.lane.hit { background: #d3f0d3; } .lane.hit b { color: var(--leaf); }
+.press { margin-top: 7px; padding: 5px; border-radius: 7px; background: var(--gold); font: 900 23px/1.2 "Sofia Extra Condensed"; text-align: center; }
+.papi { display: flex; align-items: center; gap: 6px; } .papi i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--night); } .papi .w { background: #fff; } .papi .r { background: #ff2c22; } .papi b { margin-left: 6px; font: 900 21px/1 "Sofia Extra Condensed"; }
+.cross { display: block; width: 100%; margin: 7px 0; border-radius: 7px; background: var(--deep); }
+.stable { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; } .stable li { padding: 2px 7px; border-radius: 5px; background: #f3cfc2; color: #a8321f; font: 800 17px/1.2 "Sofia Extra Condensed"; } .stable .ok { background: #cdebcd; color: #1f7a3d; }
+.verdict { margin-top: 7px; padding: 4px; border-radius: 6px; background: #f0a11a; font: 900 20px/1.2 "Sofia Extra Condensed"; text-align: center; } .verdict.go { background: var(--leaf); color: #fff; }
+.decide { right: 14px; bottom: 218px; pointer-events: auto; box-shadow: 0 0 0 3px var(--red), 0 12px 26px rgba(18, 22, 58, .45); }
+.decide header { background: var(--red); } .decide em { position: absolute; right: 10px; top: 5px; font: 900 40px/1 "Sofia Extra Condensed"; }
+.decide p { margin-bottom: 7px; font: 600 17.5px/1.15 "Sofia Condensed"; }
+.decide button { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 5px; padding: 5px 8px; border: 0; border-radius: 8px; background: #ffe39a; color: var(--night); text-align: left; cursor: pointer; } .decide button:hover { background: var(--gold); }
+.decide button kbd { font-size: 24px; } .decide button b { display: block; font: 900 21px/1.02 "Sofia Extra Condensed"; } .decide button small { font-size: 16px; }
+.radio { position: absolute; left: 14px; bottom: 176px; width: 336px; display: flex; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 12px; background: rgba(18, 22, 58, .9); color: var(--cream); }
+.radio .face { width: 58px; flex: none; } .radio svg { display: block; } .radio small { font: 800 16px/1 "Sofia Extra Condensed"; color: var(--gold); } .radio p { font: 600 17.5px/1.14 "Sofia Condensed"; }
+.banner { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); padding: 4px 18px 5px; border-radius: 9px; background: rgba(18, 22, 58, .9); color: var(--cream); font: 800 25px/1.15 "Sofia Extra Condensed"; white-space: nowrap; }
+.banner[data-tint=gold] { background: var(--gold); color: var(--night); } .banner[data-tint=red] { background: var(--red); color: #fff; } .banner[data-tint=blue] { background: var(--rain); color: #fff; }
+.callout { position: absolute; left: 50%; top: 24%; transform: translate(-50%, 14px) scale(.9); opacity: 0; transition: .22s; text-align: center; color: #fff; text-shadow: 0 2px 0 var(--night), 0 0 14px rgba(18, 22, 58, .8); white-space: nowrap; }
+.callout.on { opacity: 1; transform: translate(-50%, 0); } .callout b { display: block; font: 400 46px/1 "Young Serif"; -webkit-text-stroke: 7px var(--night); paint-order: stroke; } .callout span { font: 800 22px/1.2 "Sofia Extra Condensed"; -webkit-text-stroke: 4px var(--night); paint-order: stroke; }
+.callout.gold b { color: var(--gold); } .callout.green b { color: #8ff0a0; } .callout.red b { color: #ff8a78; } .callout.blue b { color: #a9ccff; }
+.purse { position: absolute; left: 50%; top: 14px; margin-left: 202px; padding: 2px 12px 3px; border-radius: 8px; background: rgba(18, 22, 58, .84); color: var(--cream); } .purse b { display: block; font: 900 25px/1 "Sofia Extra Condensed"; color: var(--gold); } .purse span { font: 700 16px/1 "Sofia Extra Condensed"; white-space: nowrap; }
+.wall { position: absolute; left: 50%; top: 14px; margin-left: -202px; transform: translateX(-100%); padding: 2px 12px; border-radius: 8px; background: #a85a2c; color: #fff; text-align: right; } .wall b { display: block; font: 900 27px/1 "Sofia Extra Condensed"; } .wall small { font: 700 16px/1 "Sofia Extra Condensed"; } .wall.near { background: var(--red); }
+.keys { position: absolute; left: 50%; bottom: 164px; transform: translateX(-50%); display: none; gap: 10px; padding: 3px 12px; border-radius: 8px; background: rgba(18, 22, 58, .78); color: var(--cream); font: 700 16px/1.4 "Sofia Extra Condensed"; white-space: nowrap; } .keys kbd { margin-right: 3px; background: var(--cream); color: var(--night); } .showkeys .keys { display: flex; }
+.inside .radio { bottom: 14px; left: 14px; } .inside .decide { bottom: 14px; } .inside .keys { bottom: 8px; }

@@ -19,6 +19,7 @@ import { watchForHail } from '../seeding/hail-from-overseeding.js';
 import { forecastRain } from '../seeding/rain-drift-forecast.js';
 import { letItRain } from '../seeding/rainfall-wets-the-land.js';
 import { scoreSowing } from '../seeding/updraft-core-scoring.js';
+import { passGates } from '../seeding/sowing-gates.js';
 import { chooseCloud } from '../seeding/working-cloud.js';
 import { marchDust } from './dust-wall.js';
 import { spreadFire } from './fire-spread.js';
@@ -49,6 +50,7 @@ export function tick(s, hands, dt) {
   marchDust(s, dt);
 
   s.working = chooseCloud(s);
+  passGates(s);
   burnFlares(s, dt);
   s.sowing = s.working ? scoreSowing(craft, s.working, s.salt) : null;
   s.forecast = s.working && s.working.kind.rainR ? forecastRain(s.working, sky, land) : null;

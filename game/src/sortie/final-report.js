@@ -16,7 +16,7 @@ export function writeReport(s) {
   ];
   const score = lines.reduce((a, l) => a + l[1], 0), bonuses = s.extras.filter((e) => e.done).length;
   const quality = (land?.points ?? 0) * 0.35 + whole * 25 + sow * 25 + (s.extras.length ? bonuses / s.extras.length : 1) * 15;
-  const seal = !won ? 0 : quality >= 74 ? 3 : quality >= 52 ? 2 : 1;
+  const seal = !won ? 0 : quality >= 82 ? 3 : quality >= 60 ? 2 : 1;
   return {
     id: s.spec.id, name: s.spec.name, won, over: s.over, lines, score, seal, quality, credits: Math.round(score * (won ? 0.25 : 0.1)), greened, whole, t: s.t, sow, landing: land,
     bestLanding: Math.max(0, ...s.landings.map((l) => l.points)), softest: Math.min(9999, ...s.touches.map((x) => x.sinkFpm)), bestSow: s.bestSow, cleanTurns: s.craft.cleanTurns,
