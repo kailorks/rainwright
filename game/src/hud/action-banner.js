@@ -20,7 +20,8 @@ export function nextThing(s) {
   if (craft.kt > fast) return [`Too fast, the smoke is shearing: ${slow}-${fast} knots`, 'red'];
   if (craft.kt < slow) return [`Too slow: ${slow}-${fast} knots`, 'red'];
   if (q.lean < 0.5) return [`Bank ${spec.bank[0]}-${spec.bank[1]}° round the core`, ''];
-  return s.flares.length ? ['On speed, in the updraft: hold it there', 'gold'] : ['In the updraft: Space lights a flare', 'gold'];
+  const place = c.kind.id === 'fog' ? 'over the fog' : 'in the updraft';
+  return s.flares.length ? [`On speed, ${place}: hold it there`, 'gold'] : [`On speed, ${place}: Space lights a flare`, 'gold'];
 }
 export function actionBanner(root) {
   const box = el('div', 'banner');

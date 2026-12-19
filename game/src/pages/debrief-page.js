@@ -21,7 +21,7 @@ function chart(c, s) {
     if (tier >= 0 && !(m.kind === 'flareOut' && tier > 0)) { ends[tier] = left + long; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, 14 + tier * 19, 1.5, Math.max(0, Y(r.alt) - 14 - tier * 19)); put(m.text, left, 26 + tier * 19, 18, bad ? '#ff9a88' : m.kind === 'rainStarts' ? '#a9ccff' : '#fff'); }
     g.beginPath(); g.arc(x, Y(r.alt), 6, 0, 7); g.fillStyle = bad ? '#ff5240' : m.kind === 'flareOut' ? '#ffc928' : '#8ff0a0'; g.fill(); g.strokeStyle = '#1b2047'; g.lineWidth = 2; g.stroke();
   }
-  for (let t = 0; t <= end; t += end > 400 ? 120 : 60) put(clock(t), X(t), h - 9, 18, '#1b2047', 'center'); put('Height, feet', 50, h - 38, 18, '#fff'); put('Speed, with the sowing band', 140, h - 38, 18, '#ffc928');
+  for (let t = 0; t <= end; t += end > 400 ? 120 : 60) put(clock(t), X(t), h - 9, 18, '#1b2047', 'center'); put('Height, feet', 56, 26, 20, '#fff'); put('Speed, in its band', 56, 47, 20, '#ffc928');
 }
 export function debriefPage(root, s, report, on) {
   const l = report.landing, won = report.won;

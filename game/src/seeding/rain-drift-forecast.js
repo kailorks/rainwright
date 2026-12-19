@@ -2,15 +2,16 @@
 export const FALLS = 13;
 export const driftOf = (cloud, sky) => { const t = ((cloud.base - sky.groundHere * 0.3) / FALLS) * 0.8; return [sky.wind.x * t, sky.wind.z * t, t]; };
 
-export function forecastRain(cloud, sky, land) {
+export function forecastRain(cloud, sky, land, jobs = []) {
   const [dx, dz, wait] = driftOf(cloud, sky), lasts = cloud.phase === 'raining' ? cloud.rainLeft : cloud.kind.rainFor * cloud.water;
   const from = { x: cloud.x + dx, z: cloud.z + dz }, to = { x: from.x + sky.wind.x * 0.62 * lasts, z: from.z + sky.wind.z * 0.62 * lasts };
   const r = cloud.kind.rainR * Math.sqrt(cloud.water);
   let best = null;
-  for (const f of land.fields) {
-    const share = coverOf(f, from, to, r);
+  for (const f of [...jobs, ...land.fields]) {
+    const share = coverOf(f, from, to, r) * (jobs.includes(f) ? 1 : 0.7);
     if (share > 0.08 && (!best || share > best.share)) best = { field: f, share };
   }
+  if (best && !jobs.includes(best.field)) best.share /= 0.7;
   return { from, to, r, wait, best };
 }
 

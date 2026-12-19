@@ -24,11 +24,11 @@ export function buildRunways(land) {
     g.add(top);
     const lamps = [];
     for (let z = -s.length / 2; z <= s.length / 2; z += 40) for (const side of [-1, 1]) lamps.push([side * (s.width / 2 + 2), z, Math.abs(z) > s.length / 2 - 5 ? '#6dff9a' : '#ffe9a8']);
-    const bulbs = new InstancedMesh(new SphereGeometry(0.85, 6, 4), new MeshBasicMaterial({ fog: false }), lamps.length), m = new Matrix4();
+    const bulbs = new InstancedMesh(new SphereGeometry(0.5, 6, 4), new MeshBasicMaterial({ fog: false }), lamps.length), m = new Matrix4();
     lamps.forEach(([x, z, c], i) => { bulbs.setMatrixAt(i, m.makeTranslation(x, 1.1, z)); bulbs.setColorAt(i, new Color(c)); });
     g.add(bulbs);
     for (const way of [1, -1]) {
-      const row = [0, 1, 2, 3].map((i) => { const b = new Mesh(new SphereGeometry(1.5, 8, 6), new MeshBasicMaterial({ color: '#fff', fog: false })); b.position.set(way * -(s.width / 2 + 9 + i * 6.5), 1.6, way * (s.length / 2 - 75)); g.add(b); return b; });
+      const row = [0, 1, 2, 3].map((i) => { const b = new Mesh(new SphereGeometry(1.2, 8, 6), new MeshBasicMaterial({ color: '#fff', fog: false })); b.position.set(way * -(s.width / 2 + 9 + i * 6.5), 1.6, way * (s.length / 2 - 75)); g.add(b); return b; });
       slopes.push({ strip: s, way, row });
     }
     const pole = new Mesh(new CylinderGeometry(0.25, 0.35, 11, 6), new MeshLambertMaterial({ color: '#fff' })), sock = new Mesh(new ConeGeometry(1.5, 8, 8, 1, true).rotateZ(-Math.PI / 2).translate(4, 0, 0), new MeshLambertMaterial({ color: '#ff7a2e', side: 2 })), arm = new Group();

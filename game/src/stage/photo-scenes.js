@@ -11,17 +11,23 @@ const SCENES = {
   cover: {
     sortie: 5, craft: 'wagtail', view: 'chase', run: 2.2,
     begin(s) { s.pondering = true; },
-    until: (s) => s.t > 104.5,
+    until: (s) => s.t > 100.7,
     before(s) {
       Object.assign(s, { asked: { greed: true }, decision: null, quiet: 0, wagers: [] });
       s.craft.fuel = 9.4;
       const far = s.sky.cells[2], long = s.land.fields.find((f) => f.id === 'long');
       Object.assign(far, { x: long.x - 190, z: long.z - 60, sown: 1.04, tamed: true, phase: 'raining', full: 45, rainLeft: 19, rained: 26 });
-      for (let i = 0; i < 26; i++) s.thirst.rain(long.x - 60 + i * 3, long.z, 560, 0.038);
+      for (let i = 0; i < 26; i++) s.thirst.rain(long.x - 150 + i * 6, long.z, 640, 0.04);
     },
   },
-  final: { sortie: 2, craft: 'wagtail', view: 'inside', until: (s) => s.approach && s.approach.out < 420 && s.reading?.[s.stage]?.goals[0].goal.type === 'land' },
+  // short final from the pilot's seat
+  final: { sortie: 2, craft: 'wagtail', view: 'inside', until: (s) => s.approach && s.approach.out < 520 && s.reading?.[s.stage]?.goals[0].goal.type === 'land' },
+  // the biplane beside a ridge fire with its own rain coming down on it
+  fire: { sortie: 6, craft: 'bellwether', view: 'chase', toward: (s) => burning(s), until: (s) => s.t > 73.4, run: 9 },
 };
+
+const burning = (s) => { const l = s.fires.filter((f) => f.heat > 0); return { x: l.reduce((a, f) => a + f.x, 0) / l.length, z: l.reduce((a, f) => a + f.z, 0) / l.length }; };
+const sideways = (s, at) => { const way = Math.atan2(at.x - s.craft.pos.x, -(at.z - s.craft.pos.z)), mine = Math.atan2(s.craft.vel.x, -s.craft.vel.z); return Math.atan2(Math.sin(way - mine), Math.cos(way - mine)); };
 
 export async function photographScene({ stage, now, hudRoot, page, log, pages }) {
   const ask = new URLSearchParams(location.search), name = ask.get('shot');
@@ -42,7 +48,7 @@ export async function photographScene({ stage, now, hudRoot, page, log, pages })
   const stepTo = (secs, test) => { for (let n = 0; n < secs * 60 && !test() && !s.over; n++) { tick(s, scene.hands?.(s, now.bot) ?? now.bot.hands(), 1 / 60); scene.each?.(s); } };
   if (stop) stepTo(1500, () => s.t >= stop - 1.6); else stepTo(1500, () => (later ? s.t > later : scene.until ? scene.until(s) : true));
   scene.before?.(s);
-  for (let i = 0; i < (scene.run ?? 1.6) * 60; i++) { stage.frame(1 / 60, { hands: scene.hands?.(s, now.bot) ?? now.bot.hands(), view, look: hold, moving: true, quality: 'fine' }); scene.each?.(s); }
+  for (let i = 0; i < (scene.run ?? 1.6) * 60; i++) { stage.frame(1 / 60, { hands: scene.hands?.(s, now.bot) ?? now.bot.hands(), view, look: hold, moving: true, quality: 'fine' }); scene.each?.(s); if (scene.toward) hold.x = sideways(s, scene.toward(s)) * 0.66; }
   scene.last?.(s, now);
   if (name === 'debrief' || ask.has('debrief')) { stepTo(1500, () => Boolean(s.over)); now.mode = 'page'; pages.debrief(); } else if (ask.has('ground')) { pages.turnaround(); }
   stage.frame(1 / 240, { hands: now.bot.hands(), view, look: hold, moving: false, quality: 'fine' });

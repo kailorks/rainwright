@@ -22,7 +22,7 @@ export function openStage(canvas) {
       t += dt;
       if (moving) flySortie(sortie, hands, dt);
       if (view === 'inside') rideInside(camera, sortie, set.plane.parts.eye, look);
-      else if (view === 'circle') { spin += dt * 0.12; circle(camera, sortie.craft.pos, { angle: spin, far: 21, high: 5.5 }); } else chase.follow(camera, sortie, look, Math.max(dt, 0.0001));
+      else if (view === 'circle') { spin += dt * 0.12; circle(camera, sortie.craft.pos, { angle: spin, far: 20, high: 1.6, aimUp: 2.2 }); } else chase.follow(camera, sortie, look, Math.max(dt, 0.0001));
       fit(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       set.follow(camera, t, moving ? dt : 0, view === 'inside');
       renderer.render(set.scene, camera);

@@ -30,8 +30,8 @@ export function raiseHud(root, s, answer) {
       if (canvas.width !== Math.round(w * px) || canvas.height !== Math.round(h * px)) { canvas.width = Math.round(w * px); canvas.height = Math.round(h * px); }
       g.setTransform(px, 0, 0, px, 0, 0); g.clearRect(0, 0, w, h);
       root.classList.toggle('inside', inside);
-      drawLabels(g, w, h, s, camera);
-      drawHeading(g, w / 2, 14, s); drawSpeed(g, 322, h * 0.43, s); drawHeight(g, w - 386, h * 0.43, s);
+      drawLabels(g, w, h, s, camera, inside);
+      drawHeading(g, w / 2, 14, s); drawSpeed(g, 336, h * 0.43, s); drawHeight(g, w - 428, h * 0.43, s);
       if (!inside) drawTray(g, w, h, s, t);
       calls.tick(); voice.tick();
       if (t < slow) return;

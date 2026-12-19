@@ -9,7 +9,7 @@ export function cloudCard(root) {
   const box = el('section', 'card cloud');
   root.append(box);
   return (s) => {
-    const c = s.working, landing = s.reading?.[s.stage]?.goals.some((g) => ['land', 'takeoff'].includes(g.goal.type) && !g.done);
+    const c = s.working, landing = s.reading?.[s.stage]?.goals.some((g) => ['land', 'takeoff', 'rings'].includes(g.goal.type) && !g.done);
     box.hidden = !c || landing || Boolean(s.goingTo && s.approach);
     if (box.hidden) return;
     const pct = Math.round(c.sown * 100), top = c.kind.hailAt * 100 + 10, q = s.sowing, f = s.forecast, ready = c.phase === 'ready', raining = c.phase === 'raining', hit = Math.round(Math.min(1, f?.best?.share ?? 0) * 100);

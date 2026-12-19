@@ -17,12 +17,12 @@ export function emitSmoke(s, smoke, planeView, dt, seen) {
     }
     if (craft.parts.engine < 0.6 || craft.dead) if (rnd() < 0.7 && craft.v > 12) { planeView.noseAt(p); smoke.puff(p.x, p.y, p.z, { color: '#3b3640', lasts: 2.6, size: 4, thick: 0.5, vy: 1 }); }
     if (craft.onGround && craft.rolling > 8 && rnd() < 0.5) smoke.puff(craft.pos.x, craft.pos.y - 1.3, craft.pos.z, { color: s.land.basin.look.dry[2], lasts: 1.8, size: 4, thick: 0.35, vy: 1.2 });
-    if (s.fires.length) {
+    if (s.fires.length) for (let k = 0; k < 2; k++) {
       const f = s.fires[Math.floor(rnd() * s.fires.length)];
       if (f.heat > 0) {
         const x = f.x + (rnd() - 0.5) * 34, z = f.z + (rnd() - 0.5) * 34, y = s.land.height(x, z);
-        smoke.puff(x, y + 3, z, { color: rnd() < 0.5 ? '#ff8a2a' : '#ffcf4a', lasts: 0.9, size: 10 + f.heat * 12, thick: 0.9, vy: 11, glow: true });
-        smoke.puff(x, y + 12, z, { color: rnd() < 0.5 ? '#4e4650' : '#75656a', lasts: 10, size: 26 + rnd() * 18, thick: 0.45, vy: 10 + rnd() * 5, vx: w.x * 0.9, vz: w.z * 0.9 });
+        if (rnd() < 0.3) smoke.puff(x, y + 10, z, { color: rnd() < 0.5 ? '#ff8a2a' : '#ffcf4a', lasts: 1.6, size: 5, thick: 0.95, vy: 15, vx: w.x, vz: w.z, glow: true });
+        smoke.puff(x, y + 14, z, { color: rnd() < 0.5 ? '#574a55' : '#85727a', lasts: 13, size: 62 + rnd() * 30, thick: 0.8, vy: 11 + rnd() * 6, vx: w.x * 1.1, vz: w.z * 1.1 });
       } else if (rnd() < 0.15) smoke.puff(f.x, s.land.height(f.x, f.z) + 4, f.z, { color: '#e9edf5', lasts: 5, size: 16, thick: 0.3, vy: 4, vx: w.x * 0.8, vz: w.z * 0.8 });
     }
   }

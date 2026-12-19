@@ -6,6 +6,7 @@ import { whereTo } from '../goals/goal-book.js';
 import { buildRunways } from './runways-and-lamps.js';
 import { buildVillages } from './villages.js';
 import { emitSmoke } from './what-smokes.js';
+import { kindleFire } from './flames-and-scorch.js';
 import { hangRings } from './rings-in-the-air.js';
 import { hangSky } from './sky-dome.js';
 import { layWater } from './river-and-lake.js';
@@ -27,10 +28,11 @@ export function buildScene(s, quality = 1) {
   sun.castShadow = quality > 0; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.2;
   Object.assign(sun.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 10, far: 2600 });
   scene.add(sun, sun.target, new HemisphereLight(light.mid, new Color(s.land.basin.look.dry[0]), light.sky), new AmbientLight(light.shade, 0.35));
-  const rings = hangRings(), updraft = makeUpdraft(), bow = makeRainbow(light), smoke = openSmoke(), plane = makePlane(s.craft.spec), cockpit = buildCockpit(s.craft.spec), dust = raiseDust(s), party = pitchWedding(s);
+  const rings = hangRings(), updraft = makeUpdraft(), bow = makeRainbow(light), smoke = openSmoke(), plane = makePlane(s.craft.spec), cockpit = buildCockpit(s.craft.spec), dust = raiseDust(s), party = pitchWedding(s), fire = kindleFire(s);
   scene.add(sky.dome, ground.mesh, water.river, water.lake, runways.group, villages.group, ...plantTrees(s.land, ground, s.spec.winter, quality > 1 ? 6200 : 4200), rings.group, updraft.mesh, bow.mesh, smoke.points, plane.group, cockpit.group);
   if (dust) scene.add(dust.mesh);
   if (party) scene.add(party);
+  if (fire) scene.add(fire.group);
   const clouds = new Map(), seen = {}, hazeFar = scene.fog.far, hazeNear = scene.fog.near, hazeColor = light.haze.clone(), brown = new Color('#b87a48');
   let wet = 0;
   return {
@@ -46,7 +48,7 @@ export function buildScene(s, quality = 1) {
       u.t.value = t; u.laneR.value = show ? f.r : 0; if (show) { u.lane.value.set(f.from.x, f.from.z, f.to.x, f.to.z); u.laneFill.value = s.working.phase === 'ready' ? 1 : 0.2; }
       const goal = s.reading?.[s.stage]?.goals.find((g) => (!g.done || g.standing) && ['green', 'snow', 'keepDry', 'douse'].includes(g.goal.type)), spot = goal && whereTo(goal.goal, s);
       u.aim.value.set(spot?.x ?? 0, spot?.z ?? 0, spot?.r ?? 0, spot ? 1 : 0); u.aimDry.value = spot?.dry ? 1 : 0;
-      water.uniforms.t.value = t; water.fill(s.lakeFull); runways.show(s); villages.turn(t, s.spec.wind.kt); rings.follow(s, t); updraft.follow(s.working, t, craft);
+      water.uniforms.t.value = t; water.fill(s.lakeFull); runways.show(s); villages.turn(t, s.spec.wind.kt); fire?.follow(t); rings.follow(s, t); updraft.follow(s.working, t, craft);
       wet += ((s.sky.cells.some((c) => c.phase === 'raining' && c.rained > 18) || s.sky.cells.some((c) => c.phase === 'spent' && c.tamed) ? 1 : 0) - wet) * dt * 0.2;
       bow.follow(camera.position, wet * 0.85, dt);
       smoke.uniforms.t.value = t; smoke.uniforms.tall.value = innerHeight * 0.9;

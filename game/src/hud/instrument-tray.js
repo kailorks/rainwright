@@ -29,7 +29,7 @@ export function drawTray(g, w, h, s, t) {
   pill(g, w - 312, top - 46, 112, 40, 8, 'rgba(18,22,58,.8)'); drawWind(g, w - 298, top - 26, s);
 }
 const STRIP = `YOU DON'T CARRY THE MAIL, YOU CARRY THE RAIN   ·   ${SEASON.length} SORTIES   ·   ${STAGES} LEGS   ·   3 AIRCRAFT   ·   5 CLOUDS   ·   ${REFITS.length} REFITS   ·   ${FEATS.length} FEATS`;
-function strip(g, x, y) { pill(g, x - 292, y, 584, 24, 6, 'rgba(18,22,58,.84)'); word(g, STRIP, x, y + 13, 16.5, INK.gold, { weight: 800 }); }
+function strip(g, x, y) { pill(g, x - 334, y, 668, 24, 6, 'rgba(18,22,58,.84)'); word(g, STRIP, x, y + 13, 16.5, INK.gold, { weight: 800 }); }
 function lamps(g, x, y, s, t) {
   const c = s.craft, list = [['STALL', c.buffet > 0.4 || c.stalled, INK.red], ['HOT', c.heat > 205, INK.red], ['ICE', c.ice > 0.2, INK.sky], ['LOW FUEL', minutesLeft(c) < 2.6, INK.red], [`FLAPS ${Math.round(c.flaps * 30)}°`, c.flaps > 0.05, c.jam ? INK.red : INK.leaf], ['BRAKE', c.braking, INK.gold], ['ON SPEED', c.onSpeed, INK.gold], [c.pos.y > 1 && s.sowing?.inReach ? 'UPDRAFT' : 'UPDRAFT', s.sowing?.inReach, INK.leaf]];
   let at = x;

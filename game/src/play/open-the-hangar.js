@@ -60,6 +60,7 @@ export async function openGame() {
   function backdrop(spec, craftId = log.craft) { // the bot flies behind the title
     const s = newSortie({ ...spec, start: { x: -420, z: 960, up: 290, heading: 40, kt: 78 } }, { craftId, refits: log.refits });
     for (const g of s.stages[0].goals) { g.done = true; g.next = 99; }
+    for (const f of s.land.fields) for (let i = 0; i < 30; i++) s.thirst.rain(f.x + (s.roll() - 0.5) * 500, f.z + (s.roll() - 0.5) * 420, 480, 0.06); // the vale as it could be
     now.sortie = s; now.bot = newBot(s); now.view = 'circle'; stage.put(s, quality());
   }
   function title() {

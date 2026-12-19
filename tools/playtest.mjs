@@ -1,0 +1,50 @@
+// Plays the game through its own front door with real clicks and key presses, and checks each thing it should do.
+import { writeFileSync } from 'node:fs';
+import { openGame } from './browser.mjs';
+
+const game = await openGame(), dir = process.argv[2], results = [];
+const ok = (name, pass, note = '') => { results.push(pass); console.log(pass ? 'ok  ' : 'FAIL', name, note); };
+const ask = (js) => game.run(`(() => { const { now, log } = window.rainwright, s = now.sortie, c = s?.craft; return (${js}); })()`);
+const NAMES = { ShiftLeft: 'Shift', Space: ' ', Escape: 'Escape' };
+const key = (code, down) => game.send('Input.dispatchKeyEvent', { type: down ? 'keyDown' : 'keyUp', code, key: NAMES[code] ?? code.replace(/^(Key|Digit)/, '').toLowerCase() });
+const tap = async (code) => { await key(code, true); await game.rest(60); await key(code, false); await game.rest(120); };
+const hold = async (code, ms) => { await key(code, true); await game.rest(ms); await key(code, false); };
+const press = async (what) => { const at = await game.run(`(() => { const b = document.querySelector('[data-do="${what}"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); if (!at) return false; await game.click(...at); await game.rest(350); return true; };
+const photo = async (name) => { if (dir) writeFileSync(`${dir}/${name}.jpg`, await game.photo(88)); };
+
+await game.go('');
+ok('title opens', await game.until("window.rainwright && document.querySelector('.name h1')", 40));
+for (const page of ['season', 'back', 'hangar', 'back', 'logbook', 'back', 'help', 'back', 'daily', 'back', 'back']) ok(`button ${page}`, await press(page));
+ok('play goes to the briefing', (await press('play')) && (await game.run("document.querySelector('.sheet h1')?.textContent")) === 'First Rain'); await photo('p-brief');
+ok('fly starts the sortie', (await press('fly')) && (await ask("now.mode === 'air'")));
+await key('ShiftLeft', true);
+ok('full throttle rolls her past 55 knots', await game.until('window.rainwright.now.sortie.craft.kt > 56', 40), `${Math.round(await ask('c.kt'))} kt`);
+await photo('p-roll');
+await key('KeyS', true);
+ok('S lifts off', await game.until('!window.rainwright.now.sortie.craft.onGround && window.rainwright.now.sortie.craft.above > 4', 15));
+await game.rest(500); await key('KeyS', false); await game.rest(5000); await key('ShiftLeft', false);
+ok('climbing with hands off', (await ask('c.above')) > 25 && !(await ask('s.over')), `${Math.round(await ask('c.above'))} m up`);
+const before = await ask('c.bankDeg'); await hold('KeyD', 900);
+ok('D banks right', (await ask('c.bankDeg')) > before + 12, `${Math.round(await ask('c.bankDeg'))} degrees`);
+await hold('KeyA', 900); await tap('Space');
+ok('Space lights a flare', (await ask('s.flares.length')) === 1 && (await ask('c.racks.salt')) === 7);
+await tap('KeyQ'); ok('Q swaps salt', (await ask('s.salt')) === 'silver'); await tap('KeyQ');
+await tap('KeyF'); ok('F lowers flaps', (await ask('c.flapsAsked')) === 0.5); await tap('KeyV'); ok('V raises flaps', (await ask('c.flapsAsked')) === 0);
+await tap('KeyC'); ok('C moves into the cockpit', (await ask('now.view')) === 'inside'); await game.rest(500); await photo('p-cockpit'); await tap('KeyC');
+await tap('KeyP'); const held = await ask('s.t'); await game.rest(600); ok('P pauses the clock', (await ask('now.mode')) === 'paused' && (await ask('s.t')) === held); await photo('p-pause'); await press('resume'); ok('resume flies on', (await ask('now.mode')) === 'air');
+const thr = await ask('c.throttle'); await hold('KeyZ', 600); ok('Z closes the throttle', (await ask('c.throttle')) < thr - 0.15);
+// put her on short final for a refuel stop while a job is still open
+await ask(`(() => { const t = s.land.strips[0]; s.decision = null; c.pos.set(t.x - 560, t.up + 34, t.z); c.vel.set(31, -2.4, 0); c.quat.set(0, -0.7071, 0, 0.7071); c.spin.set(0, 0, 0); c.throttle = 0.1; c.flaps = c.flapsAsked = 1; c.fuel = 9; return 1; })()`);
+await game.until('window.rainwright.now.sortie.craft.above < 3.5', 25); await key('KeyS', true); await game.until('window.rainwright.now.sortie.craft.onGround', 12); await key('KeyS', false); await key('KeyZ', true); await key('KeyB', true);
+ok('lands and is offered a turnaround', await game.until("window.rainwright.now.mode === 'ground'", 40), `landing ${await ask('s.landings[0]?.points')}`); await key('KeyB', false); await key('KeyZ', false); await photo('p-turnaround');
+await press('done'); ok('refuelled and back in command', (await ask('now.mode')) === 'air' && (await ask('c.fuel / c.spec.tank')) > 0.95);
+await ask('(() => { s.reading; for (const g of s.stages) for (const x of g.goals) { x.done = true; x.next = 99; } return 1; })()');
+ok('a finished sortie reaches the debrief', await game.until("document.querySelector('.debrief canvas')", 25), await game.run("document.querySelector('.sheet h1')?.textContent")); await game.rest(400); await photo('p-debrief');
+ok('the logbook remembers', Boolean(await ask("log.best['first-rain']")) && (await ask('log.credits')) > 0);
+ok('next sortie opens', (await press('next')) && (await game.run("document.querySelector('.sheet h1')?.textContent")) === 'Two Thirsts');
+const pace = await game.run('new Promise((r) => { let n = 0; const t = performance.now(), f = () => (++n, performance.now() - t < 3000 ? requestAnimationFrame(f) : r(Math.round(n / 3))); f(); })');
+console.log(`about ${pace} frames a second here`);
+ok('no errors, nothing missing', !game.errors.length && !game.missing.length, [...new Set([...game.errors, ...game.missing])].join(' | ').slice(0, 1500));
+console.log(`${results.filter(Boolean).length} of ${results.length} checks pass`);
+await game.close();
+process.exitCode = results.every(Boolean) ? 0 : 1;

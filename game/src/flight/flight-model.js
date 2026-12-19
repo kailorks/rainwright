@@ -50,7 +50,9 @@ export function flyStep(craft, air, dt) {
   const bite = clamp(v / 38, 0.12, 1.2), bank = Math.atan2(-right.y, up.y);
   const settle = Math.abs(stick.pitch) < 0.06 && !craft.onGround ? -clamp(craft.vel.y / v, -0.5, 0.5) * 0.16 : 0; // hands off, she finds level by herself
   const trim = trimmedAngle(weight, press, craft.flaps, bank, share) + settle;
-  const wantAngle = clamp(trim + stick.pitch * 0.17 * spec.pitch, -0.2, 0.34);
+  craft.hauling = clamp((craft.hauling ?? 0) + (stick.pitch > 0.9 && !craft.onGround ? dt * 0.6 : -dt * 2)); // a quick pull stops short of the stall, a long one does not
+  const give = stick.pitch > 0 ? Math.min(0.17 * spec.pitch, Math.max(0.03, 0.235 - trim) + craft.hauling * 0.12) : 0.17 * spec.pitch;
+  const wantAngle = clamp(trim + stick.pitch * give, -0.2, 0.34);
   const pull = (wantAngle - angle) * 5.2 * Math.min(1, bite) * (0.45 + 0.55 * parts.tail) + ((craft.g - Math.cos(bank) * up.y) * 9.81) / v * 0.9 + drop.pitch;
   const steep = Math.max(0, Math.abs(bank) - 1), level = (Math.abs(stick.roll) < 0.05 && Math.abs(bank) < 0.14 ? -bank * 0.9 : 0) - Math.sign(bank) * steep * 3.2;
   const lean = (parts.right - parts.left) * -0.55 + (craft.jam?.part === 'flaps' ? craft.flaps * 0.35 * craft.jam.lean : 0);

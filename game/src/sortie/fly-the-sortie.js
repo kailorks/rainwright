@@ -11,6 +11,7 @@ import { meetGround } from '../flight/wheels-on-the-ground.js';
 import { airAt } from '../flight/wind-gusts-and-updrafts.js';
 import { gatherIce } from '../flight/wing-ice.js';
 import { approachOn } from '../landing/glide-slope-lights.js';
+import { whereTo } from '../goals/goal-book.js';
 import { gradeLanding } from '../landing/landing-grader.js';
 import { ageCloud, openCloud } from '../seeding/cloud-life.js';
 import { burnFlares } from '../seeding/flare-racks.js';
@@ -53,7 +54,7 @@ export function tick(s, hands, dt) {
   passGates(s);
   burnFlares(s, dt);
   s.sowing = s.working ? scoreSowing(craft, s.working, s.salt) : null;
-  s.forecast = s.working && s.working.kind.rainR ? forecastRain(s.working, sky, land) : null;
+  s.forecast = s.working && s.working.kind.rainR ? forecastRain(s.working, sky, land, jobsBelow(s)) : null;
   for (const c of sky.cells) ageCloud(c, sky, s.news, dt);
   watchForHail(s, dt);
   letItRain(s, dt);
@@ -68,6 +69,8 @@ export function tick(s, hands, dt) {
   if (s.atRest > 4 && !s.over && !land.stripUnder(craft.pos.x, craft.pos.z, 12) && (craft.dead || craft.fuel <= 0)) finish(s, false, { title: 'Down in a field', why: 'No engine and no runway under you.', next: 'Turn for the strip while you still have height to spend.' });
   s.recorder.note();
 }
+
+const jobsBelow = (s) => (s.reading?.[s.stage]?.goals ?? []).filter((g) => !g.done && ['green', 'fillLake', 'snow', 'douse'].includes(g.goal.type)).map((g) => whereTo(g.goal, s)).filter(Boolean).map((p) => p.field ?? { ...p, name: p.label });
 
 function touched(s, touch) {
   const { craft, news } = s, why = s.over ? null : explainTouch(touch, craft);

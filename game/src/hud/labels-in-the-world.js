@@ -6,17 +6,17 @@ import { INK, pill, word } from './ink.js';
 
 const v = new Vector3(), say = (m) => (m > 950 ? `${(m / 1000).toFixed(1)} KM` : `${Math.round(m / 10) * 10} M`);
 
-export function drawLabels(g, w, h, s, camera) {
+export function drawLabels(g, w, h, s, camera, inside) {
   const taken = [], { pos } = s.craft, far = (x, y, z) => Math.hypot(x - pos.x, y - pos.y, z - pos.z);
   const pin = (x, y, z, title, sub, color, must = false) => {
     v.set(x, y, z).project(camera);
     const back = v.z > 1, off = back || Math.abs(v.x) > 0.9 || Math.abs(v.y) > 0.92;
     if (off && !must) return;
     let a = (v.x * 0.5 + 0.5) * w, b = (0.5 - v.y * 0.5) * h;
-    if (off) { const right = (back ? -v.x : v.x) > 0; a = right ? w - 470 : 470; b = 320; arrow(g, right ? w - 398 : 398, b - 20, right, color); }
+    if (off) { const right = (back ? -v.x : v.x) > 0; a = right ? w - 540 : 506; b = 320; arrow(g, right ? w - 452 : 418, b - 20, right, color); }
     g.font = '900 22px "Sofia Extra Condensed"';
     const wide = Math.max(g.measureText(title).width, sub ? g.measureText(sub).width * 0.86 : 0) + 24, tall = sub ? 44 : 28;
-    a = Math.max(390 + wide / 2, Math.min(w - 390 - wide / 2, a)); b = Math.max(128, Math.min(h - 230, b - tall - (off ? 0 : 14)));
+    a = Math.max(412 + wide / 2, Math.min(w - 446 - wide / 2, a)); b = Math.max(128, Math.min(inside ? h * 0.4 : h - 230, b - tall - (off ? 0 : 14)));
     for (const q of taken) if (Math.abs(q[0] - a) < (q[2] + wide) / 2 && Math.abs(q[1] - b) < 48) b = q[1] - 50;
     if (b < 104) return;
     taken.push([a, b, wide]);

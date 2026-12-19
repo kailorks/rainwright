@@ -43,7 +43,7 @@ export function makeCloudView(cloud, light) {
         vec3 shade = mix(dark, vec3(0.2, 0.22, 0.42), full * 0.62); shade = mix(shade, sky, 0.14);
         vec3 c = mix(shade, lit, clamp(tone, 0.0, 1.0)); c = mix(c, c * warm * 1.12, 0.5 * sun);
         float rim = pow(1.0 - max(dot(m, v), 0.0), 2.6); c += warm * rim * 0.26 * smoothstep(0.35, 0.9, sun);
-        if (m.y < -0.5) c = mix(c, shade * 0.82, 0.75);
+        if (m.y < -0.5) { float curl = sin(p.x * 13.0 + sin(p.z * 9.0) * 1.6) * sin(p.z * 11.0 + sin(p.x * 7.0) * 1.8); c = mix(c, shade * (0.84 + 0.16 * smoothstep(-0.5, 0.6, curl)), 0.82); }
         c = mix(c, c * vec3(0.82, 1.06, 0.92), sick * (1.0 - high)); c += flash * vec3(0.9, 0.85, 1.0) * (0.75 - high * 0.4);
         float soft = ${misty ? '0.62 * smoothstep(0.0, 0.35, max(dot(m, v), 0.0))' : '1.0'};
         gl_FragColor = vec4(c, show * soft);
