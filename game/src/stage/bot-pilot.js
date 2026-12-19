@@ -27,7 +27,7 @@ export function newBot(s) {
     hands() {
       const { craft } = s;
       craft.flapsAsked = 0;
-      if (s.decision) answer(s, ['plea', 'front'].includes(s.decision.id) ? 2 : 1);
+      if (s.decision && !s.pondering) answer(s, ['plea', 'front'].includes(s.decision.id) ? 2 : 1);
       if (craft.ice > 0.3 && craft.bootsLeft > 0 && craft.boots <= 0) { craft.boots = 4; craft.bootsLeft--; }
       const todo = s.reading?.[s.stage]?.goals.find((g) => !g.done && !g.standing), empty = craft.racks.salt + craft.racks.silver < 2;
       if (craft.onGround && s.t > 5 && s.atRest > 1.5 && todo?.goal.type !== 'land') { runServices(s, ['fuel', 'mend', 'load']); s.goingTo = null; plan.land = null; plan.up = true; }

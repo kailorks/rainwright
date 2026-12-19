@@ -10,9 +10,9 @@ export function drawLand(canvas, id, { thirst = null, winter = false } = {}) {
   if (!kept.has(key)) { const H = new Float32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) H[j * w + i] = land.height((i / w - 0.5) * wide, (j / h - 0.5) * tall); kept.set(key, H); }
   const H = kept.get(key), img = g.createImageData(w, h), D = b.look.dry.map(hex), W = b.look.wet.map(hex), hd = hex(b.look.hillDry), hw = hex(b.look.hillWet), sn = hex(b.look.snow), wa = hex('#3f9fc0');
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const k = j * w + i, y = H[k], x = (i / w - 0.5) * wide, z = (j / h - 0.5) * tall, sun = 1 + Math.max(-0.4, Math.min(0.4, (y - (H[k - 1 - w] ?? y)) * 0.022)), wet = thirst ? ease(0.08, 0.4, thirst.here(x, z)) : 0;
-    const lake = Math.hypot(x - b.lake.x, z - b.lake.z) < b.lake.r * 0.9, plot = Math.abs(Math.floor(x / 176) * 7 + Math.floor(z / 118) * 13) % 5, hill = ease(90, 240, y), snow = ease(b.snowline - 40, b.snowline + 80, y);
-    for (let c = 0; c < 3; c++) { const dry = D[plot][c] + (hd[c] - D[plot][c]) * hill, green = winter ? sn[c] : W[plot][c] + (hw[c] - W[plot][c]) * hill; let v = dry + (green - dry) * wet; v += (sn[c] - v) * snow; v = y < RIVER_LEVEL || lake ? wa[c] : v * sun; img.data[k * 4 + c] = v; }
+    const k = j * w + i, y = H[k], x = (i / w - 0.5) * wide, z = (j / h - 0.5) * tall, sun = 1 + Math.max(-0.4, Math.min(0.4, (y - (H[k - 1 - w] ?? y)) * 0.03)), wet = thirst ? ease(0.08, 0.4, thirst.here(x, z)) : 0;
+    const lake = Math.hypot(x - b.lake.x, z - b.lake.z) < b.lake.r * 0.9, row = Math.floor(z / 290), plot = Math.abs(Math.floor((x + row * 170) / 410) * 7 + row * 13) % 5, hill = ease(90, 240, y), snow = ease(b.snowline - 40, b.snowline + 80, y);
+    for (let c = 0; c < 3; c++) { const own = D[0][c] + (D[plot][c] - D[0][c]) * 0.6, dry = own + (hd[c] - own) * hill, green = winter ? sn[c] : W[plot][c] + (hw[c] - W[plot][c]) * hill; let v = dry + (green - dry) * wet; v += (sn[c] - v) * snow; v = y < RIVER_LEVEL || lake ? wa[c] : v * sun; img.data[k * 4 + c] = v; }
     img.data[k * 4 + 3] = 255;
   }
   g.putImageData(img, 0, 0);

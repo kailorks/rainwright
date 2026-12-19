@@ -6,19 +6,19 @@ import { INK, word } from './ink.js';
 const disc = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } };
 const ring = (g, x, y, r, color, w) => { disc(g, x, y, r); g.strokeStyle = color; g.lineWidth = w; g.stroke(); };
 
-export function drawMap(g, x, y, r, s, reach = 2300) {
+export function drawMap(g, x, y, r, s, reach = 1900) {
   const { craft, sky, land } = s, k = r / reach, b = land.basin, X = (a) => (a - craft.pos.x) * k, Z = (a) => (a - craft.pos.z) * k;
   g.save(); g.translate(x, y);
-  disc(g, 0, 0, r + 5, '#d9a441'); disc(g, 0, 0, r, '#c79a5c'); g.clip();
+  disc(g, 0, 0, r + 5, '#d9a441'); disc(g, 0, 0, r, '#cf9f58'); g.clip();
   g.save(); g.rotate((-craft.heading * Math.PI) / 180);
   for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
     const wx = craft.pos.x + (i * reach) / 5, wz = craft.pos.z + (j * reach) / 5, h = land.height(wx, wz);
-    if (h > 100) { g.globalAlpha = Math.min(0.5, (h - 80) / 700); disc(g, X(wx), Z(wz), r / 5.4, '#6d4636'); }
+    if (h > 100) { g.globalAlpha = Math.min(0.5, (h - 80) / 1100); disc(g, X(wx), Z(wz), r / 5.4, '#6d4636'); }
   }
   g.globalAlpha = 1;
   g.beginPath(); for (let a = -reach * 1.5; a <= reach * 1.5; a += 130) g.lineTo(X(craft.pos.x + a), Z(riverAt(b, craft.pos.x + a))); g.strokeStyle = '#4fb0cf'; g.lineWidth = 5; g.stroke();
   disc(g, X(b.lake.x), Z(b.lake.z), b.lake.r * k, '#4fb0cf');
-  for (const f of land.fields) { const w = s.thirst.share(f.x, f.z, f.r * 0.8); disc(g, X(f.x), Z(f.z), f.r * k, w > 0.35 ? '#48a84e' : w > 0.12 ? '#b5b54a' : '#eccb78'); g.strokeStyle = 'rgba(60,30,20,.55)'; g.lineWidth = 1.5; g.stroke(); }
+  for (const f of land.fields) { const w = s.thirst.share(f.x, f.z, f.r * 0.8); disc(g, X(f.x), Z(f.z), f.r * k, w > 0.35 ? '#48a84e' : w > 0.12 ? '#b5b54a' : '#ffe29a'); g.strokeStyle = 'rgba(60,30,20,.55)'; g.lineWidth = 1.5; g.stroke(); }
   for (const q of s.reading?.[s.stage]?.goals ?? []) { const w = !q.done && whereTo(q.goal, s); if (w) ring(g, X(w.x), Z(w.z), Math.max(8, (w.r ?? 90) * k) + 3, w.dry ? '#ff4d7a' : '#fff', 3); }
   for (const t of land.strips) { g.save(); g.translate(X(t.x), Z(t.z)); g.rotate((t.num * Math.PI) / 18); g.fillStyle = INK.night; g.fillRect(-3.5, -10, 7, 20); g.fillStyle = '#fff'; g.fillRect(-0.8, -8, 1.6, 16); g.restore(); }
   for (const f of s.fires) if (f.heat > 0) disc(g, X(f.x), Z(f.z), 2.6, '#ff4a1c');

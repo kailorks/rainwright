@@ -5,8 +5,8 @@ const MOODS = {
   morning: { sun: 2.6, sky: 1.15, tint: '#fff2d6', top: 0, warm: 0, high: 0 },
   noon: { sun: 2.8, sky: 1.25, tint: '#fffaf0', top: 0, warm: -0.2, high: 0.4 },
   dawn: { sun: 2.4, sky: 1.1, tint: '#ffd9b8', top: 0.1, warm: 0.25, high: -0.12 },
-  evening: { sun: 2.9, sky: 0.95, tint: '#ffc890', top: 0.18, warm: 0.45, high: -0.14 },
-  storm: { sun: 2.5, sky: 0.9, tint: '#ffdca6', top: 0.42, warm: 0.15, high: -0.06, dark: 0.3 },
+  evening: { sun: 3.1, sky: 1.15, tint: '#ffd09a', top: 0.12, warm: 0.36, high: -0.08 },
+  storm: { sun: 3.1, sky: 1.2, tint: '#ffdca6', top: 0.42, warm: 0.15, high: -0.06, dark: 0.3 },
   winter: { sun: 2.3, sky: 1.25, tint: '#f2f4ff', top: 0.05, warm: -0.35, high: -0.05 },
 };
 

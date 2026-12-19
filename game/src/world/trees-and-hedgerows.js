@@ -20,7 +20,7 @@ export function plantTrees(land, ground, winter, many = 5200) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform sampler2D thirst; uniform float span; varying float vDamp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDamp = smoothstep(0.1, 0.45, texture2D(thirst, vec2(instanceMatrix[3].x, instanceMatrix[3].z) / span + 0.5).r);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 lush; varying float vDamp;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, lush, vDamp);');
     };
-    const list = spots[k], mesh = new InstancedMesh(geo, paint, list.length), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), tint = new Color(), old = new Color(b.look.dry[3]).lerp(new Color(k ? '#4d5b3c' : '#6f6a35'), k ? 0.75 : 0.55);
+    const list = spots[k], mesh = new InstancedMesh(geo, paint, list.length), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), tint = new Color(), old = new Color(b.look.dry[3]).lerp(new Color(k ? '#4d5b3c' : '#7c7a35'), k ? 0.75 : 0.72);
     list.forEach(([x, y, z, s, r], i) => {
       mesh.setMatrixAt(i, m.compose(new Vector3(x, y - 0.6, z), q.setFromAxisAngle(up, r * 6.28), new Vector3(s, s * (0.85 + r * 0.4), s)));
       mesh.setColorAt(i, tint.copy(old).offsetHSL((r - 0.5) * 0.04, 0, (r - 0.5) * 0.1));

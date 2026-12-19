@@ -9,7 +9,7 @@ export function rideInside(camera, s, seat, look) {
   camera.position.copy(eye.set(...seat).applyQuaternion(craft.quat)).add(craft.pos);
   const jolt = (craft.buffet * 0.02 + (craft.inHail ? 0.015 : 0.0015)) * (s.shake ?? 1);
   camera.position.y += Math.sin(s.t * 53) * jolt;
-  bend.set(-0.1 + look.y * 0.7, -look.x - clamp(craft.bankDeg / 60, -1, 1) * 0.08, 0);
+  bend.set(-0.15 + look.y * 0.7, -look.x - clamp(craft.bankDeg / 60, -1, 1) * 0.08, 0);
   camera.quaternion.multiply(tilt.setFromEuler(bend));
-  camera.fov = 66; camera.near = 0.12;
+  camera.fov = 70; camera.near = 0.12;
 }

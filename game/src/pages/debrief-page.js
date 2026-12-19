@@ -4,15 +4,23 @@ import { drawLand } from './land-picture.js';
 import { seal, showPage } from './page-frame.js';
 
 function chart(c, s) {
-  const g = c.getContext('2d'), w = c.width, h = c.height, rows = s.recorder.rows, end = Math.max(30, s.t), top = Math.max(...rows.map((r) => r.alt), 200) * 1.16, X = (t) => 46 + (t / end) * (w - 62), Y = (m) => h - 30 - (m / top) * (h - 74), put = (text, x, y, size, color, align = 'left') => { g.font = `800 ${size}px "Sofia Extra Condensed"`; g.textAlign = align; g.fillStyle = color; g.fillText(text, x, y); };
+  const g = c.getContext('2d'), w = c.width, h = c.height, rows = s.recorder.rows, end = Math.max(30, s.t), top = Math.max(...rows.map((r) => r.alt), 200) * 1.16, X = (t) => 46 + (t / end) * (w - 62), Y = (m) => h - 30 - (m / top) * (h - 96), put = (text, x, y, size, color, align = 'left') => { g.font = `800 ${size}px "Sofia Extra Condensed"`; g.textAlign = align; g.fillStyle = color; g.fillText(text, x, y); };
   const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#24306e'); sky.addColorStop(1, '#4a6db8'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
-  for (let m = 0; m < top; m += 100) { g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(46, Y(m), w - 62, 1); if (m % 200 === 0) put(`${Math.round((m * 3.28) / 100) * 100}`, 40, Y(m) + 6, 18, '#cfdcff', 'right'); }
+  for (let ft = 0; ft / 3.28 < top; ft += 500) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(46, Y(ft / 3.28), w - 62, 1); put(ft, 40, Y(ft / 3.28) + 6, 18, '#cfdcff', 'right'); }
   g.beginPath(); g.moveTo(X(0), h - 30); rows.forEach((r) => g.lineTo(X(r.t), Y(r.ground))); g.lineTo(X(rows[rows.length - 1]?.t ?? 0), h - 30); g.fillStyle = '#c98b3f'; g.fill();
   const line = (pick, color, wide, dash = []) => { g.beginPath(); rows.forEach((r) => g.lineTo(X(r.t), pick(r))); g.strokeStyle = color; g.lineWidth = wide; g.setLineDash(dash); g.lineJoin = 'round'; g.stroke(); g.setLineDash([]); };
-  const [a, b] = s.craft.spec.sow, K = (k) => h - 30 - (k / 190) * (h - 74); g.fillStyle = 'rgba(255,201,40,.2)'; g.fillRect(46, K(b), w - 62, K(a) - K(b));
+  const [a, b] = s.craft.spec.sow, K = (k) => h - 30 - (k / 190) * (h - 96); g.fillStyle = 'rgba(255,201,40,.2)'; g.fillRect(46, K(b), w - 62, K(a) - K(b));
   line((r) => K(r.kt), '#ffc928', 2.5); line((r) => Y(r.alt), '#ffffff', 5);
-  let last = -999, tier = 0;
-  for (const m of s.recorder.marks) { const r = rows[Math.min(rows.length - 1, Math.round(m.t))]; if (!r) continue; const x = X(m.t), bad = ['stall', 'overseeded', 'bolt', 'jam', 'engineQuits'].includes(m.kind); if (x - last < 82) tier = (tier + 1) % 3; else tier = 0; last = x; if (m.kind !== 'flareOut' || tier === 0) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, 28 + tier * 17, 1.5, Y(r.alt) - 28 - tier * 17); put(m.text, Math.min(w - 96, x + 4), 26 + tier * 17, 18, bad ? '#ff9a88' : m.kind === 'rainStarts' ? '#a9ccff' : '#fff'); } g.beginPath(); g.arc(x, Y(r.alt), 6, 0, 7); g.fillStyle = bad ? '#ff5240' : m.kind === 'flareOut' ? '#ffc928' : '#8ff0a0'; g.fill(); g.strokeStyle = '#1b2047'; g.lineWidth = 2; g.stroke(); }
+  const ends = [-99, -99, -99];
+  for (const m of s.recorder.marks) {
+    const r = rows[Math.min(rows.length - 1, Math.round(m.t))];
+    if (!r) continue;
+    const x = X(m.t), bad = ['stall', 'overseeded', 'bolt', 'jam', 'engineQuits'].includes(m.kind), tier = ends.findIndex((e) => e < x - 4);
+    g.font = '800 18px "Sofia Extra Condensed"';
+    const long = g.measureText(m.text).width + 10, left = Math.min(w - long, x + 4);
+    if (tier >= 0 && !(m.kind === 'flareOut' && tier > 0)) { ends[tier] = left + long; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, 14 + tier * 19, 1.5, Math.max(0, Y(r.alt) - 14 - tier * 19)); put(m.text, left, 26 + tier * 19, 18, bad ? '#ff9a88' : m.kind === 'rainStarts' ? '#a9ccff' : '#fff'); }
+    g.beginPath(); g.arc(x, Y(r.alt), 6, 0, 7); g.fillStyle = bad ? '#ff5240' : m.kind === 'flareOut' ? '#ffc928' : '#8ff0a0'; g.fill(); g.strokeStyle = '#1b2047'; g.lineWidth = 2; g.stroke();
+  }
   for (let t = 0; t <= end; t += end > 400 ? 120 : 60) put(clock(t), X(t), h - 9, 18, '#1b2047', 'center'); put('Height, feet', 50, h - 38, 18, '#fff'); put('Speed, with the sowing band', 140, h - 38, 18, '#ffc928');
 }
 export function debriefPage(root, s, report, on) {

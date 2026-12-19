@@ -10,9 +10,9 @@ const steps = (h, tall) => { const n = h / tall, f = n - Math.floor(n); return (
 function wall(side, d, x, z, seed) {
   const t = clamp((d - side.from) / side.over);
   if (t <= 0) return 0;
-  const rough = side.step > 100 ? 0.55 + 0.6 * layered(x / 900, z / 900, seed, 3) : 0.35 + 0.95 * ridged(x / 1500, z / 1500, seed, 4);
+  const rough = side.step > 100 ? 0.55 + 0.6 * layered(x / 900, z / 900, seed, 3) : side.step ? 0.45 + 0.75 * layered(x / 1300, z / 1300, seed, 2) : 0.35 + 0.95 * ridged(x / 1500, z / 1500, seed, 4);
   const h = side.high * Math.pow(t, side.step > 100 ? 0.6 : 1.25) * rough;
-  return side.step ? mix(h, steps(h, side.step), side.step > 100 ? 0.94 : 0.9 * (1 - ease(0.62, 0.9, t))) : h;
+  return side.step > 100 ? mix(h, steps(h, side.step), 0.94) : h; // narrow terraces are painted on, mesas are cut
 }
 
 export const unit = (strip) => { const a = (strip.num * 10 * Math.PI) / 180; return [Math.sin(a), -Math.cos(a)]; };

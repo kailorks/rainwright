@@ -12,7 +12,7 @@ export function loft(stations, around = 20) {
       P.push(Math.sign(c) * Math.abs(c) ** p * w, y + Math.sign(s) * Math.abs(s) ** p * h, z); U.push(k / around, i / (n - 1));
     }
   });
-  for (let i = 0; i < n - 1; i++) for (let k = 0; k < around; k++) { const a = i * (around + 1) + k, b = a + around + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < around; k++) { const a = i * (around + 1) + k, b = a + around + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
   return finish(P, U, I);
 }
 

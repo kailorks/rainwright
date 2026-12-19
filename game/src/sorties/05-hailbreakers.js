@@ -5,8 +5,8 @@ export const hailbreakers = {
   clouds: [{ kind: 'hail', over: 'marl', upwind: 420, hailIn: 170, threatens: 'marl' }, { kind: 'hail', over: 'hollis', upwind: 900, hailIn: 330, threatens: 'hollis' }, { kind: 'hail', over: 'long', upwind: 1100, hailIn: 480, threatens: 'long' }],
   stages: [
     { name: 'First line', goals: [{ type: 'breakHail', n: 1 }] },
-    { name: 'All of them', goals: [{ type: 'breakHail', n: 2 }] },
+    { name: 'All of them', goals: [{ type: 'breakHail', n: 3 }] },
     { name: 'Home', goals: [{ type: 'land' }] },
   ],
-  bonus: [{ type: 'breakHail', n: 3, worth: 700 }, { type: 'whole', over: 0.8, worth: 300 }, { type: 'clean', n: 4, worth: 350 }],
+  bonus: [{ type: 'time', under: 420, worth: 500 }, { type: 'whole', over: 0.8, worth: 300 }, { type: 'clean', n: 4, worth: 350 }],
 };

@@ -24,7 +24,7 @@ function tape(g, x, y, value, { step, mark, per, side, unit, name, tint = INK.cr
     if (!(v % mark)) word(g, v, side < 0 ? w - 24 : 24, a, 19, 'rgba(255,244,220,.9)', { align: side < 0 ? 'right' : 'left', weight: 700 });
   }
   g.restore();
-  const bw = 104, bx = side < 0 ? x + w - bw : x;
+  const bw = side < 0 ? 104 : 122, bx = side < 0 ? x + w - bw : x;
   pill(g, bx, y - 27, bw, 54, 9, INK.night); g.strokeStyle = tint; g.lineWidth = 3; g.stroke();
   word(g, Math.round(value), bx + bw - 28, y + 3, 46, tint, { weight: 900, align: 'right' }); word(g, unit, bx + bw - 7, y + 13, 17, tint, { align: 'right' });
   pill(g, x + w / 2 - 38, y - h / 2 - 25, 76, 22, 5, 'rgba(18,22,58,.84)'); word(g, name, x + w / 2, y - h / 2 - 13, 18, INK.cream, { weight: 900 });

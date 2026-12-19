@@ -19,6 +19,13 @@ export function buildVillages(land) {
     const cap = new Mesh(new ConeGeometry(4.6, 3.4, 12), new MeshLambertMaterial({ color: '#b5482e' })); cap.position.y = 9.1; silo.add(cap);
     group.add(silo);
   }
+  for (let i = 0, n = 0; i < 900 && n < 64; i++) {
+    const x = (roll() * 2 - 1) * 3900, z = (roll() * 2 - 1) * 1500, y = land.height(x, z);
+    if (y < 22 || y > 110 || land.stripUnder(x, z, 190) || Math.abs(land.height(x + 20, z) - y) > 3) continue;
+    n++;
+    const a = roll() * 3;
+    homes.push({ x, y, z, a, w: 10 + roll() * 5, d: 19 + roll() * 9, h: 6 + roll() * 3 }, { x: x + 26, y: land.height(x + 26, z + 8), z: z + 8, a: a + 1.57, w: 8, d: 11, h: 5 });
+  }
   const gable = new CylinderGeometry(0.001, 0.74, 1, 4, 1).rotateY(Math.PI / 4), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0);
   const walls = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshLambertMaterial(), homes.length), roofs = new InstancedMesh(gable, new MeshLambertMaterial({ flatShading: true }), homes.length);
   homes.forEach((h, i) => {
