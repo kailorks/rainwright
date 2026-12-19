@@ -23,7 +23,7 @@ const SCENES = {
   // short final from the pilot's seat
   final: { sortie: 2, craft: 'wagtail', view: 'inside', until: (s) => s.approach && s.approach.out < 520 && s.reading?.[s.stage]?.goals[0].goal.type === 'land' },
   // the biplane beside a ridge fire with its own rain coming down on it
-  fire: { sortie: 6, craft: 'bellwether', view: 'chase', toward: (s) => burning(s), until: (s) => s.t > 73.4, run: 9 },
+  fire: { sortie: 6, craft: 'bellwether', view: 'chase', toward: (s) => burning(s), until: (s) => s.t > 74, run: 9 },
 };
 
 const burning = (s) => { const l = s.fires.filter((f) => f.heat > 0); return { x: l.reduce((a, f) => a + f.x, 0) / l.length, z: l.reduce((a, f) => a + f.z, 0) / l.length }; };

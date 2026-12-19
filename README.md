@@ -1,6 +1,8 @@
 # Rainwright
 
 [![make.fun: best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/kailorks/rainwright/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/kailorks/rainwright/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
 
 **You don't carry the mail. You carry the rain.**
 

@@ -25,7 +25,9 @@ for (const folder of ['game', 'screenshots']) {
 
 try {
   writeFileSync(join(delivered, 'dossier.json'), buildDossier(delivered, limits));
-  console.log(`Rainwright delivered with ${readdirSync(join(delivered, 'screenshots')).length} photographs.`);
+  const modules = readdirSync(join(delivered, 'game', 'src'), { recursive: true }).filter((name) => String(name).endsWith('.js')).length;
+  const photographs = readdirSync(join(delivered, 'screenshots')).length;
+  console.log(`Rainwright delivered: ${modules} modules, ${photographs} photographs.`);
 } catch (problem) {
   if (!(problem instanceof DossierError)) throw problem;
   console.error(problem.message);
