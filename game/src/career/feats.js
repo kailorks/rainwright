@@ -1,0 +1,23 @@
+// Twenty feats, each checked against one finished sortie and the whole logbook.
+export const FEATS = [
+  { id: 'rain', name: 'Rainwright', does: 'Finish First Rain', won: (r) => r.won && r.id === 'first-rain' },
+  { id: 'feather', name: 'Feather', does: 'A landing worth 90 or more', won: (r) => r.bestLanding >= 90 },
+  { id: 'kiss', name: 'Kiss', does: 'Touch down under 100 feet a minute', won: (r) => r.softest < 100 },
+  { id: 'whole', name: 'Not a Scratch', does: 'Win with no damage at all', won: (r) => r.won && r.whole >= 0.999 },
+  { id: 'clean5', name: 'Five Clean', does: 'Five clean sowings in a row', won: (r) => r.bestSow >= 5 },
+  { id: 'clean8', name: 'Eight Clean', does: 'Eight clean sowings in a row', won: (r) => r.bestSow >= 8 },
+  { id: 'turns', name: 'Ball in the Middle', does: 'Ten clean turns in one sortie', won: (r) => r.cleanTurns >= 10 },
+  { id: 'nerve', name: 'One More Flare', does: 'Win a Held Your Nerve wager', won: (r) => r.wagers.includes('nerve') },
+  { id: 'fumes', name: 'On Fumes', does: 'Win a fumes wager', won: (r) => r.wagers.includes('fumes') },
+  { id: 'wall', name: 'Beat the Wall', does: 'Land ahead of the dust', won: (r) => r.wagers.includes('beatFront') || (r.won && r.id === 'dust' && r.t < 330) },
+  { id: 'crooked', name: 'Crooked Miles', does: 'Win with jammed flaps', won: (r) => r.won && r.jam },
+  { id: 'glider', name: 'Glider Licence', does: 'Finish Dead Stick', won: (r) => r.won && r.id === 'dead-stick' },
+  { id: 'cake', name: 'Dry Cake', does: 'Finish Wedding at Noon', won: (r) => r.won && r.id === 'wedding' },
+  { id: 'three', name: 'No Stones', does: 'Break all three hail towers', won: (r) => r.id === 'hail' && r.tamed >= 3 },
+  { id: 'promise', name: 'Kept Promise', does: 'Water a village that begged', won: (r) => r.promises > 0 },
+  { id: 'acres', name: 'Ten Square Kilometres', does: 'Turn 10 km² green in one sortie', won: (r) => r.greened >= 10 },
+  { id: 'gold', name: 'First Gold', does: 'Win a gold seal', won: (r) => r.seal >= 3 },
+  { id: 'half', name: 'Half the Season', does: 'Finish six sorties', won: (r, log) => Object.keys(log.best).length >= 6 },
+  { id: 'all', name: 'The Whole Season', does: 'Finish all twelve', won: (r, log) => Object.keys(log.best).length >= 12 },
+  { id: 'hangar', name: 'Full Hangar', does: 'Own all twelve refits', won: (r, log) => log.refits.length >= 12 },
+];
